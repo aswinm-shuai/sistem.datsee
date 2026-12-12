@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DATSEE – Client Analytics Dashboard</title>
+<meta name="claude:search" content="Internal analytics dashboard for DATSEE, a fictional data analytics agency, used as a film prop. It has a branded login page, overview KPIs and charts, client projects, an analytics workspace, reports, a client database and a security settings page that simulates logout, server session invalidation and session expiry. Clean blue and white SaaS style.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+<style>
+:root{--bg:#F5FAFF;--brand:#146BFF;--ink:#172033;--surf:#E5EDF7;--card:#FFFFFF;--mute:#5B6680;--line:#D8E3F1;--ok:#12A150;--warn:#D97706;--bad:#D92D20;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{background:#F5FAFF;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+h1,h2,h3{margin:0;letter-spacing:-.01em}h1{font-size:22px}h2{font-size:15px}h3{font-size:13px}
+.mute{color:var(--mute)}.hide{display:none!important}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.08em}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--brand);display:grid;place-items:center}
+.logo i:after{content:"";width:12px;height:12px;border:3px solid #fff;border-radius:50%}
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;background:#F5FAFF}
+.lhero{background:#146BFF;color:#FFFFFF;padding:56px;display:flex;flex-direction:column;justify-content:space-between}
+.lhero .logo{color:#FFFFFF}.lhero .logo i{background:#FFFFFF}.lhero .logo i:after{border-color:#146BFF}
+.lhero h2{font-size:40px;line-height:1.1;font-weight:800;max-width:420px;color:#FFFFFF}
+.lform{display:grid;place-items:center;padding:40px;background:#F5FAFF}
+.lbox{width:100%;max-width:380px}
+label{display:block;font-size:12px;font-weight:600;margin:16px 0 6px}
+input[type=text],input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+input:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:600 14px inherit;cursor:pointer}
+.btn.ghost{background:var(--surf);color:var(--ink)}.btn.warn{background:#FDECEA;color:var(--bad)}
+.btn.block{width:100%;margin-top:22px;padding:12px}
+.notice{padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px;background:var(--surf)}
+.notice.ok{background:#E6F6EC;color:#0B6B37}.notice.bad{background:#FDECEA;color:#A32116}
+#app{display:grid;grid-template-columns:240px 1fr;min-height:100vh;background:#F5FAFF}
+aside{background:#F5FAFF;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+nav{margin-top:28px;display:flex;flex-direction:column;gap:4px;flex:1}
+nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;color:var(--mute);font-weight:500;display:flex;gap:10px;align-items:center}
+nav button:hover{background:var(--surf)}nav button.on{background:var(--brand);color:#fff}
+nav b{width:16px;text-align:center}
+.me{display:flex;gap:10px;align-items:center;padding:10px;background:var(--surf);border-radius:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+main{padding:0 32px 40px;min-width:0;background:#F5FAFF}
+main>section{background:#F5FAFF}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:16px;background:#F5FAFF}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.pill.stale .dot{background:var(--warn)}
+.banner{background:#FFF4E0;color:#8A4B00;border:1px solid #F5C77E;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-weight:500}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:2fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.kpi .n{font-size:30px;font-weight:700;margin-top:4px}.kpi .d{font-size:12px;color:var(--ok);font-weight:600}
+.card h2{margin-bottom:12px;display:flex;justify-content:space-between}
+svg text{fill:var(--mute);font-size:11px;font-family:inherit}svg .gl{stroke:var(--line)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;padding:10px 12px;background:var(--surf)}
+td{padding:11px 12px;border-bottom:1px solid var(--line)}tr:hover td{background:var(--bg)}
+.tw{overflow-x:auto;border-radius:8px}
+.tag{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--surf)}
+.tag.p{background:#E1ECFF;color:#0B4FC4}.tag.c{background:#E6F6EC;color:#0B6B37}.tag.w{background:#FFF1DB;color:#8A4B00}
+.proj{cursor:default}.proj .row{display:flex;justify-content:space-between;gap:10px;margin:6px 0;font-size:13px}
+.bar{height:6px;background:var(--surf);border-radius:9px;overflow:hidden;margin-top:10px}.bar span{display:block;height:100%;background:var(--brand)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chips span{background:var(--surf);padding:3px 9px;border-radius:6px;font-size:12px}
+.ins li{margin:8px 0}.ins{padding-left:18px;margin:0}
+.rep{cursor:pointer}.rep:hover{border-color:var(--brand)}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:8px 12px;font-size:13px}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
+code{background:var(--surf);padding:2px 6px;border-radius:5px;font-size:12px}
+.scene{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.scene .card{background:var(--bg)}
+.scene-controls{display:flex;gap:5px;align-items:center}
+.scene-controls-card .scene-controls{flex-wrap:wrap}
+.scene-controls button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:6px;height:26px;padding:0 9px;font-size:11px;font-weight:600;cursor:pointer}
+.scene-controls button:hover{border-color:var(--brand);color:var(--brand)}
+.scene-controls button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.operator-guide{position:fixed;inset:0;z-index:30;background:rgba(23,32,51,.45);display:grid;place-items:center;padding:24px}
+.operator-guide .guide-box{width:min(620px,calc(100vw - 48px));max-height:calc(100vh - 48px);overflow:auto;background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:20px;color:#172033}
+.operator-guide .guide-box h2{margin-bottom:12px}
+.operator-guide ol,.operator-guide ul{margin:8px 0;padding-left:20px}
+.operator-guide li{margin:6px 0}
+.operator-guide .guide-actions{display:flex;justify-content:flex-end;margin-top:16px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 9px;border-radius:6px;font-size:12px;z-index:9;display:none}
+.sec{margin-top:24px}.sec>h2{font-size:17px;margin-bottom:12px}
+input[type=date],input[type=number],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.frow{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.frow>div{flex:1;min-width:130px}.frow label{margin-top:0}
+textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;resize:vertical}
+.kb{display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:10px;overflow-x:auto}.col{background:var(--surf);border-radius:10px;padding:10px;min-height:120px}.col h3{display:flex;justify-content:space-between}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;font-size:12px}.tc select,.tc input[type=range]{width:100%;margin-top:6px;padding:4px;font-size:12px}
+#inv{position:fixed;inset:0;background:rgba(23,32,51,.55);z-index:20;overflow:auto;padding:30px}
+.paper{background:#fff;color:#172033;max-width:760px;margin:auto;padding:40px;border-radius:6px}
+.paper table td,.paper table th{background:none;color:#172033}
+@media print{body:has(#inv:not(.hide)) #app,body:has(#inv:not(.hide)) .noprint{display:none!important}#inv{position:static;background:none;padding:0}}
+@media(max-width:1000px){#app{grid-template-columns:1fr}aside{position:static;height:auto}.g4,.g2,.g3,.scene{grid-template-columns:1fr 1fr}#login{grid-template-columns:1fr}.lhero{display:none}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login">
+  <div class="lhero">
+    <div class="logo"><i></i>DATSEE</div>
+    <div><h2>See Beyond Data.</h2><p style="color:#FFFFFF;opacity:.88;margin-top:14px;max-width:380px">Client analytics workspace for Datsee data analysts. Internal use only.</p></div>
+    <div style="color:#FFFFFF;opacity:.78;font-size:12px">© 2026 DATSEE – Data Analytics Agency</div>
+  </div>
+  <div class="lform"><div class="lbox">
+    <h1>Sign in</h1><p class="mute">Access your analyst workspace.</p>
+    <div id="lmsg" style="margin-top:16px"></div>
+    <label for="u">Work email</label><input id="u" type="text" value="naura@datsee.id" autocomplete="off">
+    <label for="p">Password</label><input id="p" type="password" value="demo-password">
+    <button class="btn block" id="signin">Sign in to Datsee</button>
+    <p class="mute" style="font-size:12px;margin-top:18px">Secure workspace access for authorized personnel.</p>
+  </div></div>
+</section>
+
+<!-- APP -->
+<div id="app" class="hide">
+<aside>
+  <div class="logo"><i></i>DATSEE</div>
+  <nav id="nav">
+    <button data-v="overview" class="on"><b>▦</b>Overview</button>
+    <button data-v="projects"><b>▤</b>Client Projects</button>
+    <button data-v="analytics"><b>◔</b>Data Analytics</button>
+    <button data-v="reports"><b>▥</b>Reports &amp; Insights</button>
+    <button data-v="fin"><b>$</b>Finance &amp; Revenue</button>
+    <button data-v="work"><b>✓</b>Work Plan</button>
+    <button data-v="meet"><b>✎</b>Meeting Minutes</button>
+    <button data-v="clients"><b>☰</b>Client Database</button>
+    <button data-v="settings"><b>⚙</b>Settings</button>
+    <button data-v="profile"><b>●</b>Profile</button>
+    <hr style="border:0;border-top:1px solid var(--line);margin:10px 4px;width:100%">
+  </nav>
+  <div class="me"><div class="av">N</div><div style="flex:1;min-width:0"><div style="font-weight:600">Naura</div><div class="mute" style="font-size:12px">Data Analyst</div></div></div>
+  <button class="btn ghost" style="margin-top:10px" id="lo1">Log out</button>
+</aside>
+<main>
+  <div class="top"><div><h1 id="ttl">Overview</h1><div class="mute" id="sub">Welcome back, Naura. Here is your workspace today.</div></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="pill" id="pill"><span class="dot"></span><span id="pt"></span></div>
+    </div></div>
+  <div id="ban" class="banner hide"></div>
+
+  <!-- OVERVIEW -->
+  <section id="v-overview">
+    <div class="grid g4">
+      <div class="card kpi"><div class="mute">Total Active Projects</div><div class="n">12</div><div class="d">▲ 2 this month</div></div>
+      <div class="card kpi"><div class="mute">Total Clients</div><div class="n">28</div><div class="d">▲ 3 new</div></div>
+      <div class="card kpi"><div class="mute">Completed Projects</div><div class="n">47</div><div class="d">▲ 5 this quarter</div></div>
+      <div class="card kpi"><div class="mute">Pending Analysis</div><div class="n">6</div><div class="d" style="color:var(--warn)">2 due this week</div></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card"><h2>Revenue Trend <span class="mute">2025, Rp million</span></h2><div id="c-rev"></div></div>
+      <div class="card"><h2>Customer Behavior</h2><div id="c-cust"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h2>Sales Performance <span class="mute">units / month</span></h2><div id="c-sales"></div></div>
+      <div class="card"><h2>Monthly Business Performance <span class="mute">Rp million</span></h2><div id="c-biz"></div></div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="v-projects" class="hide">
+    <div class="grid g2" id="plist"></div>
+  </section>
+
+  <!-- ANALYTICS -->
+  <section id="v-analytics" class="hide">
+    <div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center"><div><b>Project 01 – Retail Sales Analysis</b><div class="mute">Dataset: Sales Transaction 2025 · Client: Retail Business · Analyst: Naura Dikti Romadhona</div></div><span class="tag p">In Progress</span></div>
+    <div class="grid g3">
+      <div class="card"><h2>Revenue Visualization <span class="mute">Rp million</span></h2><div id="a-rev"></div></div>
+      <div class="card"><h2>Product Performance</h2><div id="a-prod"></div></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card"><h2>Sales Transactions <span class="mute">sample, 8 of 12,480 rows</span></h2>
+        <div class="tw"><table id="tx"></table></div></div>
+      <div class="card"><h2>Customer Behavior</h2><div id="a-cust"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Business Insights Summary</h2>
+      <ul class="ins"><li><b>Product A</b> contributes the highest revenue, while <b>Product B</b> has the highest sales quantity.</li>
+      <li>Revenue grew 95% from January to December, with the sharpest rise in Q4.</li>
+      <li>Returning customers make up 58% of transactions and spend 1.8x more per order.</li>
+      <li>Product E has the lowest margin and may need a pricing review.</li></ul></div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="v-reports" class="hide">
+    <div class="grid g4" id="rlist"></div>
+    <div class="card" id="rview" style="margin-top:16px"></div>
+  </section>
+
+  <!-- FINANCE -->
+  <section id="v-fin" class="hide">
+    <div id="fmsg" class="notice">Loading finance data…</div>
+    <div class="card" style="margin-bottom:16px"><div class="frow"><div><label>From</label><input type="date" id="ff"></div><div><label>To</label><input type="date" id="ft"></div><div><label>Project</label><input type="text" id="fp" placeholder="All projects"></div></div></div>
+    <div class="grid g4" id="fk"></div>
+    <div class="grid g3" style="margin-top:16px"><div class="card"><h2>Monthly Income vs Expenses <span class="mute" id="fyr"></span></h2><div id="fc"></div></div>
+      <div class="card"><h2>Revenue by Client</h2><div class="tw"><table id="fcl"></table></div></div></div>
+    <div class="card" style="margin-top:16px"><h2>Record a Transaction</h2><div class="frow"><div><label>Type</label><select id="nt"><option value="income">Income</option><option value="expense">Expense</option></select></div><div><label>Date</label><input type="date" id="nd"></div><div><label>Project</label><input type="text" id="np" maxlength="80"></div><div><label>Client / vendor</label><input type="text" id="nc" maxlength="80"></div><div><label>Description</label><input type="text" id="ns" maxlength="120"></div><div><label>Amount (Rp)</label><input type="number" id="na" min="1" step="1"></div><div><label>Payment</label><select id="nst"><option>Paid</option><option>Unpaid</option></select></div><button class="btn" id="nadd">Save</button></div><div id="nerr" class="notice bad hide" style="margin:12px 0 0"></div></div>
+    <div class="card" style="margin-top:16px"><h2>Transaction History</h2><div class="tw"><table id="ftx"></table></div></div>
+    <div class="card" style="margin-top:16px"><h2>Revenue by Project</h2><div class="tw"><table id="fpr"></table></div></div>
+  </section>
+
+  <!-- WORK PLAN -->
+  <section id="v-work" class="hide">
+    <div id="wmsg" class="notice hide"></div><div id="wdue" class="banner hide"></div>
+    <div class="grid g4" id="wk"></div>
+    <div class="card" style="margin:16px 0"><h2>New Task</h2><div class="frow"><div><label>Task name</label><input type="text" id="tn" maxlength="100"></div><div><label>Category</label><input type="text" id="tc" maxlength="40" placeholder="e.g. Analysis"></div><div><label>PIC</label><input type="text" id="tp" maxlength="40"></div><div><label>Team members</label><input type="text" id="tm" maxlength="120"></div><div><label>Start</label><input type="date" id="ts"></div><div><label>Deadline</label><input type="date" id="td"></div><div><label>Priority</label><select id="tr"><option>Low</option><option selected>Medium</option><option>High</option></select></div></div><div class="frow" style="margin-top:10px"><div style="flex:2"><label>Description / notes</label><input type="text" id="te" maxlength="300"></div><div style="flex:2"><label>Attachment link (https)</label><input type="text" id="tl" maxlength="300"></div><button class="btn" id="tadd">Add task</button></div><div id="terr" class="notice bad hide" style="margin:12px 0 0"></div></div>
+    <div class="card" style="margin-bottom:16px"><div class="frow"><div><label>PIC</label><select id="wp"></select></div><div><label>Status</label><select id="ws"><option value="">All statuses</option></select></div><div><label>Deadline</label><select id="wd"><option value="">Any</option><option value="soon">Due in 3 days</option><option value="overdue">Overdue</option></select></div><div><label>View</label><select id="wv"><option value="kb">Kanban board</option><option value="ls">List</option></select></div></div></div>
+    <div id="kb" class="kb"></div><div class="card hide" id="wls"><div class="tw"><table id="wlt"></table></div></div>
+  </section>
+
+  <!-- MEETINGS -->
+  <section id="v-meet" class="hide">
+    <div id="mmsg" class="notice hide"></div>
+    <div class="card"><h2 id="mh">New Meeting Minutes</h2><div class="frow"><div style="flex:2"><label>Title</label><input type="text" id="mt" maxlength="120"></div><div><label>Date</label><input type="date" id="md"></div><div><label>Time</label><input type="text" id="mi" maxlength="20" placeholder="09:00"></div><div style="flex:2"><label>Participants (comma separated)</label><input type="text" id="mp" maxlength="200"></div></div>
+      <div class="frow" style="margin-top:10px"><div><label>Agenda</label><textarea id="ma" rows="4" maxlength="1500"></textarea></div><div><label>Discussion</label><textarea id="mc" rows="4" maxlength="3000"></textarea></div><div><label>Decisions</label><textarea id="mdc" rows="4" maxlength="1500"></textarea></div><div><label>Action items (one per line: task | PIC | YYYY-MM-DD)</label><textarea id="mx" rows="4" maxlength="1500"></textarea></div></div>
+      <div style="margin-top:14px;display:flex;gap:10px"><button class="btn" id="msave">Save minutes</button><button class="btn ghost hide" id="mcancel">Cancel edit</button></div><div id="merr" class="notice bad hide" style="margin:12px 0 0"></div></div>
+    <div class="card" style="margin-top:16px"><h2>Meeting History</h2><div class="frow" style="margin-bottom:12px"><div><label>Search</label><input type="text" id="mq" placeholder="Title, agenda, decisions…"></div><div><label>From</label><input type="date" id="mfr"></div><div><label>To</label><input type="date" id="mto"></div><div><label>Participant</label><input type="text" id="mpf"></div></div><div class="tw"><table id="mlt"></table></div></div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section id="v-clients" class="hide">
+    <div class="card"><h2>Client Database <span class="mute">fictional clients</span></h2><div class="tw"><table id="cdb"></table></div></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="v-settings" class="hide">
+    <div class="grid g2">
+      <div class="card"><h2>Security Settings</h2>
+        <dl class="kv"><dt>Two-factor auth</dt><dd>Enabled (authenticator app)</dd><dt>Password updated</dt><dd>14 Oct 2026</dd><dt>Session timeout</dt><dd>30 minutes of inactivity</dd><dt>Trusted devices</dt><dd>1 – Analyst laptop</dd><dt>Alert on new login</dt><dd>On</dd></dl></div>
+      <div class="card scene-controls-card hide" id="sceneControls">
+        <h2>Production Controls</h2>
+        <div class="scene-controls" aria-label="Production scene controls">
+          <button type="button" id="scene1" title="Logout Without Invalidation">Scene 1</button>
+          <button type="button" id="scene2" title="Proper Logout">Scene 2</button>
+          <button type="button" id="scene3" title="Session Expiration">Scene 3</button>
+          <button type="button" id="resetSession" title="Reset the production session">Reset Session</button>
+          <button type="button" id="openGuide" title="Production shooting guide">Guide</button>
+        </div>
+      </div>
+      </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="v-profile" class="hide">
+    <div class="grid g2">
+      <div class="card"><div style="display:flex;gap:14px;align-items:center;margin-bottom:16px"><div class="av" style="width:56px;height:56px;font-size:22px">N</div><div><h1 style="font-size:18px">Naura Dikti Romadhona</h1><div class="mute">Data Analyst · Analytics Team</div></div></div>
+        <dl class="kv"><dt>Email</dt><dd>naura@datsee.id</dd><dt>Employee ID</dt><dd>DS-A-0142</dd><dt>Role</dt><dd>Analyst (project access)</dd><dt>Active projects</dt><dd>3</dd><dt>Last login</dt><dd>Today, 08:42 WIB</dd><dt>Location</dt><dd>Surakarta office</dd></dl></div>
+      <div class="card"><h2>Account &amp; Session</h2>
+        <dl class="kv"><dt>Session status</dt><dd id="p-st"></dd><dt>Session ID</dt><dd><code>DS-8F3A-21C7</code></dd><dt>Device</dt><dd>Laptop · Chrome</dd></dl>
+        <button class="btn" style="margin-top:20px" id="lo2">Log out</button></div>
+    </div>
+  </section>
+</main>
+</div>
+<div id="operatorGuide" class="operator-guide hide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="guide-box">
+    <h2 id="guideTitle">Production shooting guide</h2>
+    <h3>Scene 1 — Logout Without Invalidation</h3>
+    <ol>
+      <li>Press <b>Scene 1</b>, then login with <b>naura@datsee.id</b>.</li>
+      <li>Open <b>Client Projects</b>, then <b>Retail Sales Analysis</b>.</li>
+      <li>Have the actor press <b>Log out</b>.</li>
+      <li>Have the second operator change to <b>#dashboard</b> or refresh <b>#projects</b>; the project remains accessible.</li>
+    </ol>
+    <h3>Scene 2 — Proper Logout</h3>
+    <ol>
+      <li>Press <b>Reset</b>, then <b>Scene 2</b>.</li>
+      <li>Login with <b>naura@datsee.id</b> and open <b>Client Projects</b>.</li>
+      <li>Have the actor press <b>Log out</b>.</li>
+      <li>Refresh or open <b>#dashboard</b>; access must return to Login.</li>
+    </ol>
+    <h3>Scene 3 — Session Expiration</h3>
+    <ol>
+      <li>Press <b>Reset</b>, then <b>Scene 3</b>.</li>
+      <li>Login and open <b>Dashboard</b> or <b>Retail Sales Analysis</b>.</li>
+      <li>Keep the browser inactive for 8 seconds.</li>
+      <li>Refresh or reopen the protected page; Login must appear.</li>
+    </ol>
+    <h3>Reset</h3>
+    <p>Press <b>Reset</b> between takes to stop timers and return to the Login page.</p>
+    <div class="guide-actions"><button type="button" class="btn ghost" id="closeGuide">Close</button></div>
+  </div>
+</div>
+<div id="tip"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const REV=[182,196,210,205,238,252,246,271,289,301,324,356],COST=[121,129,138,140,152,160,163,171,180,186,198,212];
+const UNITS=[1240,1310,1405,1380,1590,1675,1640,1810,1925,2010,2160,2380];
+const COL=['#146BFF','#7FB0FF','#A9B8D0','#172033'];
+/* ---------- charts ---------- */
+function line(id,v,fmt=x=>x){const W=600,H=230,p=36,mx=Math.max(...v)*1.1,x=i=>p+i*(W-p-12)/(v.length-1),y=n=>H-26-n/mx*(H-48);
+ let g='';for(let i=0;i<=4;i++){const yy=H-26-i*(H-48)/4;g+=`<line class="gl" x1="${p}" x2="${W-8}" y1="${yy}" y2="${yy}"/><text x="2" y="${yy+4}">${Math.round(mx*i/4)}</text>`}
+ const pts=v.map((n,i)=>x(i)+','+y(n)).join(' ');
+ $(id).innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${g}<polygon points="${x(0)},${H-26} ${pts} ${x(v.length-1)},${H-26}" fill="#146BFF" opacity=".08"/><polyline points="${pts}" fill="none" stroke="#146BFF" stroke-width="2.5"/>${v.map((n,i)=>`<circle cx="${x(i)}" cy="${y(n)}" r="5" fill="#fff" stroke="#146BFF" stroke-width="2.5" data-t="${M[i]}: ${fmt(n)}"/><text x="${x(i)-9}" y="${H-8}">${M[i]}</text>`).join('')}</svg>`}
+function bars(id,ser,labels,names,fmt=x=>x){const W=600,H=230,p=36,all=ser.flat(),mx=Math.max(...all)*1.1,n=labels.length,bw=(W-p-12)/n,k=ser.length,w=bw*.7/k;
+ let g='';for(let i=0;i<=4;i++){const yy=H-26-i*(H-48)/4;g+=`<line class="gl" x1="${p}" x2="${W-8}" y1="${yy}" y2="${yy}"/><text x="2" y="${yy+4}">${Math.round(mx*i/4)}</text>`}
+ let b='';ser.forEach((s,j)=>s.forEach((val,i)=>{const h=val/mx*(H-48);b+=`<rect x="${p+i*bw+bw*.15+j*w}" y="${H-26-h}" width="${w-1}" height="${h}" rx="2" fill="${COL[j]}" data-t="${labels[i]} · ${names[j]}: ${fmt(val)}"/>`}));
+ const lb=labels.map((l,i)=>`<text x="${p+i*bw+bw*.5-10}" y="${H-8}">${l}</text>`).join('');
+ const lg=k>1?`<div class="legend">${names.map((nm,j)=>`<span><i style="background:${COL[j]}"></i>${nm}</span>`).join('')}</div>`:'';
+ $(id).innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${g}${b}${lb}</svg>${lg}`}
+function donut(id,v,l){const t=v.reduce((a,b)=>a+b),r=62,c=2*Math.PI*r;let off=0,s='';
+ v.forEach((n,i)=>{const d=n/t*c;s+=`<circle cx="90" cy="90" r="${r}" fill="none" stroke="${COL[i]}" stroke-width="26" stroke-dasharray="${d} ${c-d}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)" data-t="${l[i]}: ${n}%"/>`;off+=d});
+ $(id).innerHTML=`<svg viewBox="0 0 180 180" width="70%" style="display:block;margin:0 auto">${s}<text x="90" y="88" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--ink)">12.4k</text><text x="90" y="104" text-anchor="middle">customers</text></svg><div class="legend" style="justify-content:center">${l.map((x,i)=>`<span><i style="background:${COL[i]}"></i>${x} ${v[i]}%</span>`).join('')}</div>`}
+const CL=['Returning','New','Occasional','At risk'],CV=[58,22,14,6];
+line('#c-rev',REV,x=>'Rp '+x+' M');donut('#c-cust',CV,CL);
+bars('#c-sales',[UNITS],M,['Units'],x=>x.toLocaleString()+' units');
+bars('#c-biz',[REV,COST],M,['Revenue','Cost'],x=>'Rp '+x+' M');
+line('#a-rev',REV,x=>'Rp '+x+' M');donut('#a-cust',CV,CL);
+bars('#a-prod',[[412,268,231,174,96],[286,402,255,198,120]],['Prod A','Prod B','Prod C','Prod D','Prod E'],['Revenue (Rp M)','Quantity (x10)'],x=>x);
+const tip=$('#tip');
+document.addEventListener('mouseover',e=>{const t=e.target.dataset&&e.target.dataset.t;if(t){tip.textContent=t;tip.style.display='block'}});
+document.addEventListener('mousemove',e=>{tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px'});
+document.addEventListener('mouseout',e=>{if(e.target.dataset&&e.target.dataset.t)tip.style.display='none'});
+
+/* ---------- data tables ---------- */
+$('#tx').innerHTML='<tr><th>Txn ID</th><th>Date</th><th>Product</th><th>Qty</th><th>Amount (Rp)</th><th>Channel</th></tr>'+
+[['TX-90412','02 Dec','Product A',3,'4,350,000','Store'],['TX-90413','02 Dec','Product B',12,'1,980,000','Online'],['TX-90414','03 Dec','Product C',5,'2,125,000','Store'],['TX-90415','03 Dec','Product A',1,'1,450,000','Online'],['TX-90416','04 Dec','Product D',4,'1,320,000','Marketplace'],['TX-90417','04 Dec','Product B',20,'3,300,000','Online'],['TX-90418','05 Dec','Product E',2,'480,000','Store'],['TX-90419','05 Dec','Product A',2,'2,900,000','Marketplace']].map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+$('#cdb').innerHTML='<tr><th>Client</th><th>Industry</th><th>Contact</th><th>Since</th><th>Active projects</th><th>Tier</th></tr>'+
+[['Kopi Senja Group','F&amp;B','Dewi Anggraini','2023',1,'Premium'],['Lumora Retail','Retail','Bimo Prakoso','2024',2,'Standard'],['TrailMart Online','E-commerce','Sinta Wulandari','2024',1,'Premium'],['Harvest Table','F&amp;B','Rafi Mahendra','2025',0,'Standard'],['Nusa Logistik','Logistics','Gita Permata','2025',1,'Standard'],['Brightwell Clinic','Healthcare','Arif Santoso','2026',1,'Premium']].map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const PR=[['Project 01 – Retail Sales Analysis','Retail Business','Sales Transaction 2025','In Progress','Naura',['Data Cleaning','EDA','Business Insights'],65,'p'],
+['Project 02 – Restaurant Performance Analysis','F&B Business','Restaurant Transactions','Completed','Naura',['Analytics Report'],100,'c'],
+['Project 03 – E-commerce Customer Segmentation','E-commerce','Customer Orders 2025','In Progress','Raka',['Data Cleaning','Clustering'],40,'p'],
+['Project 04 – Logistics Delivery Efficiency','Logistics','Delivery Logs Q3','Pending','Salma',['Data Intake'],10,'w']];
+$('#plist').innerHTML=PR.map(p=>`<div class="card proj"><div class="row"><h2 style="margin:0">${p[0]}</h2><span class="tag ${p[7]}">${p[3]}</span></div><div class="row"><span class="mute">Client</span><span>${p[1]}</span></div><div class="row"><span class="mute">Dataset</span><span>${p[2]}</span></div><div class="row"><span class="mute">Assigned analyst</span><span>${p[4]}</span></div><div class="row"><span class="mute">${p[3]=='Completed'?'Deliverable':'Tasks'}</span></div><div class="chips">${p[5].map(t=>`<span>${t}</span>`).join('')}</div><div class="bar"><span style="width:${p[6]}%"></span></div></div>`).join('');
+
+/* ---------- reports ---------- */
+const RP=[['Retail Sales Q4 Analysis','Lumora Retail','Draft',REV.slice(6),M.slice(6),['Q4 revenue rose 31% versus Q3.','Product A drives the largest revenue share.','Online channel grows fastest.'],['Increase Product A stock before November.','Bundle Product B with high-margin items.']],
+['Restaurant Performance Report','Kopi Senja Group','Final',[88,92,97,104,111,120],['Jul','Aug','Sep','Oct','Nov','Dec'],['Weekend dinner is the peak window.','Average order value up 12%.','Dessert items under-sell.'],['Launch a weekday lunch promotion.','Feature desserts in the combo menu.']],
+['Customer Segmentation Brief','TrailMart Online','In review',[310,340,365,390,420,455],['Jul','Aug','Sep','Oct','Nov','Dec'],['Four segments found; two drive 70% of revenue.','At-risk segment is 6% of customers.'],['Run a win-back campaign for at-risk users.']],
+['Delivery Efficiency Snapshot','Nusa Logistik','Pending',[52,50,49,47,46,44],['Jul','Aug','Sep','Oct','Nov','Dec'],['Average delivery time falling steadily.','Zone 3 remains the slowest.'],['Rebalance courier allocation in Zone 3.']]];
+$('#rlist').innerHTML=RP.map((r,i)=>`<div class="card rep" data-i="${i}"><span class="tag ${r[2]=='Final'?'c':'p'}">${r[2]}</span><h3 style="margin-top:10px;font-size:14px">${r[0]}</h3><div class="mute">${r[1]}</div></div>`).join('');
+function showRep(i){const r=RP[i];$('#rview').innerHTML=`<h2>${r[0]} <span class="mute">${r[1]}</span></h2><div class="grid g2"><div><div class="mute" style="margin-bottom:6px">Key metric trend</div><div id="rc"></div></div><div><h3>Summary of findings</h3><ul class="ins">${r[5].map(x=>`<li>${x}</li>`).join('')}</ul><h3 style="margin-top:16px">Business recommendations</h3><ul class="ins">${r[6].map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
+ const keep=window.M;bars('#rc',[r[3]],r[4],['Value']);}
+$('#rlist').addEventListener('click',e=>{const c=e.target.closest('.rep');if(c)showRep(+c.dataset.i)});showRep(0);
+
+/* ---------- navigation ---------- */
+const T={overview:['Overview','Welcome back, Naura. Here is your workspace today.'],projects:['Client Projects','Active and completed analysis projects.'],analytics:['Data Analytics','Analytics workspace · Project 01'],reports:['Reports & Insights','Client-ready analysis reports.'],clients:['Client Database','Registered Datsee clients.'],fin:['Finance & Revenue','Income, expenses, invoices and revenue from recorded transactions.'],work:['Work Plan','Tasks, deadlines and progress.'],meet:['Meeting Minutes','Internal meeting records and action items.'],settings:['Settings','Security and workspace preferences.'],profile:['Profile','Account information and session.']};
+function go(v){$$('main>section').forEach(s=>s.classList.add('hide'));$('#v-'+v).classList.remove('hide');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));$('#ttl').textContent=T[v][0];$('#sub').textContent=T[v][1]}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+
+/* ---------- finance (real data via db) ---------- */
+let DB=null,TX=[],loaded=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const WIB_TIME_ZONE='Asia/Jakarta';
+const WIB_DAYS=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const WIB_MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function wibDateParts(date=new Date()){
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:WIB_TIME_ZONE,year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);
+ const value={};
+ parts.forEach(p=>{if(p.type!=='literal')value[p.type]=p.value});
+ return value;
+}
+function today(){const p=wibDateParts();return `${p.year}-${String(p.month).padStart(2,'0')}-${String(p.day).padStart(2,'0')}`}
+$('#nd').value=today();
+function fshow(t,c){const m=$('#fmsg');m.className='notice '+(c||'');m.textContent=t;m.classList.toggle('hide',!t)}
+setTimeout(()=>{if(!loaded)fshow('Finance data has not loaded. Open this page signed in to claude.ai with edit rights; nothing is stored in this view.','bad')},10000);
+(async()=>{try{DB=await claude.use('db')}catch(e){}
+ if(!DB){fshow('Database unavailable in this view. Finance records cannot be saved here.','bad');return}
+ DB.collection('transactions').onSnapshot(s=>{loaded=true;TX=s.docs.map(d=>({id:d.id,...d.data()}));fshow(TX.length?'':'No transactions yet. Record your first income or expense below.');renderFin()},e=>fshow('Could not read transactions: '+(e.message||e.code),'bad'))})();
+function filt(){const a=$('#ff').value,b=$('#ft').value,p=$('#fp').value.trim().toLowerCase();return TX.filter(t=>(!a||t.date>=a)&&(!b||t.date<=b)&&(!p||String(t.project).toLowerCase().includes(p))).sort((x,y)=>y.date.localeCompare(x.date))}
+function renderFin(){const L=filt(),inc=L.filter(t=>t.type=='income'),ex=L.filter(t=>t.type=='expense'),sum=a=>a.reduce((s,t)=>s+t.amount,0),paid=inc.filter(t=>t.status=='Paid'),unp=inc.filter(t=>t.status=='Unpaid');
+ const now=new Date(),ym=now.toISOString().slice(0,7),yr=now.getFullYear().toString(),rev=sum(paid),exp=sum(ex);
+ const projs=[...new Set(inc.map(t=>t.project))],up=new Set(unp.map(t=>t.project));
+ const K=[['Total Revenue (paid)',rp(rev)],['Monthly Revenue',rp(sum(paid.filter(t=>t.date.startsWith(ym))))],['Yearly Revenue',rp(sum(paid.filter(t=>t.date.startsWith(yr))))],['Total Expenses',rp(exp)],['Net Profit',rp(rev-exp),rev-exp<0],['Outstanding Payments',rp(sum(unp)),unp.length>0],['Paid Projects',projs.filter(p=>!up.has(p)).length],['Unpaid Projects',projs.filter(p=>up.has(p)).length]];
+ $('#fk').innerHTML=K.map(k=>`<div class="card kpi"><div class="mute">${k[0]}</div><div class="n" style="font-size:22px;${k[2]?'color:var(--warn)':''}">${k[1]}</div></div>`).join('');
+ $('#fyr').textContent=yr+', Rp';
+ const mi=M.map((_,i)=>sum(paid.filter(t=>t.date.startsWith(yr+'-'+String(i+1).padStart(2,'0'))))),me=M.map((_,i)=>sum(ex.filter(t=>t.date.startsWith(yr+'-'+String(i+1).padStart(2,'0')))));
+ bars('#fc',[mi.map(v=>Math.round(v/1000)),me.map(v=>Math.round(v/1000))],M,['Income (Rp k)','Expenses (Rp k)'],x=>'Rp '+(x*1000).toLocaleString('id-ID'));
+ const grp=(arr,k)=>{const o={};arr.forEach(t=>{const g=o[t[k]]??={billed:0,paid:0,exp:0};if(t.type=='income'){g.billed+=t.amount;if(t.status=='Paid')g.paid+=t.amount}else g.exp+=t.amount});return o};
+ const gc=grp(inc,'client'),gp=grp(L,'project');
+ $('#fcl').innerHTML='<tr><th>Client</th><th>Billed</th><th>Paid</th><th>Outstanding</th></tr>'+(Object.entries(gc).map(([k,g])=>`<tr><td>${esc(k)}</td><td>${rp(g.billed)}</td><td>${rp(g.paid)}</td><td>${rp(g.billed-g.paid)}</td></tr>`).join('')||'<tr><td colspan=4 class="mute">No data</td></tr>');
+ $('#fpr').innerHTML='<tr><th>Project</th><th>Billed</th><th>Paid</th><th>Expenses</th><th>Net (paid − expenses)</th></tr>'+(Object.entries(gp).map(([k,g])=>`<tr><td>${esc(k)}</td><td>${rp(g.billed)}</td><td>${rp(g.paid)}</td><td>${rp(g.exp)}</td><td>${rp(g.paid-g.exp)}</td></tr>`).join('')||'<tr><td colspan=5 class="mute">No data</td></tr>');
+ $('#ftx').innerHTML='<tr><th>Date</th><th>Type</th><th>Project</th><th>Client / vendor</th><th>Description</th><th>Amount</th><th>Status</th><th>Invoice</th><th></th></tr>'+(L.map(t=>`<tr><td>${esc(t.date)}</td><td>${t.type=='income'?'Income':'Expense'}</td><td>${esc(t.project)}</td><td>${esc(t.client)}</td><td>${esc(t.desc)}</td><td>${rp(t.amount)}</td><td><span class="tag ${t.status=='Paid'?'c':'w'}">${esc(t.status)}</span></td><td>${t.type=='income'?`<button class="btn ghost" data-a="inv" data-id="${esc(t.id)}">${esc(t.invNo||'Create')}</button>`:'–'}</td><td style="white-space:nowrap">${t.status=='Unpaid'?`<button class="btn ghost" data-a="paid" data-id="${esc(t.id)}">Mark paid</button> `:''}<button class="btn warn" data-a="del" data-id="${esc(t.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan=9 class="mute">No transactions match.</td></tr>')}
+['#ff','#ft','#fp'].forEach(s=>$(s).addEventListener('input',renderFin));
+$('#nadd').onclick=async()=>{const v=id=>$(id).value.trim(),e=$('#nerr'),amt=Number(v('#na')),t={type:v('#nt'),date:v('#nd'),project:v('#np'),client:v('#nc'),desc:v('#ns'),amount:amt,status:v('#nst')};
+ const bad=!/^\d{4}-\d{2}-\d{2}$/.test(t.date)?'Enter a valid date.':!t.project||!t.client||!t.desc?'Project, client/vendor and description are required.':!Number.isFinite(amt)||amt<=0||!Number.isInteger(amt)?'Amount must be a whole number above zero.':!DB?'Database unavailable.':'';
+ e.classList.toggle('hide',!bad);e.textContent=bad;if(bad)return;
+ try{await DB.collection('transactions').add({...t,createdAt:new Date().toISOString()});['#np','#nc','#ns','#na'].forEach(s=>$(s).value='')}catch(x){e.classList.remove('hide');e.textContent='Save failed: '+(x.message||x.code)+' (you may need Contributor access).'}};
+$('#ftx').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!DB)return;const id=b.dataset.id,t=TX.find(x=>x.id==id);
+ try{if(b.dataset.a=='paid')await DB.doc('transactions/'+id).update({status:'Paid'});
+ else if(b.dataset.a=='del'){if(b.dataset.c){await DB.doc('transactions/'+id).delete()}else{b.dataset.c=1;b.textContent='Confirm?';setTimeout(()=>{b.dataset.c='';b.textContent='Delete'},3000)}}
+ else if(b.dataset.a=='inv')openInv(t)}catch(x){fshow('Action failed: '+(x.message||x.code),'bad')}});
+/* invoice */
+async function openInv(t){if(!t.invNo){const y=t.date.slice(0,4),n=TX.filter(x=>x.invNo&&x.invNo.startsWith('INV-'+y)).map(x=>+x.invNo.split('-')[2]);t.invNo='INV-'+y+'-'+String(Math.max(0,...n)+1).padStart(3,'0');try{await DB.doc('transactions/'+t.id).update({invNo:t.invNo})}catch(x){}}
+ const due=new Date(t.date);due.setDate(due.getDate()+14);const d=due.toISOString().slice(0,10);
+ let m=$('#inv');if(!m){m=document.createElement('div');m.id='inv';document.body.appendChild(m)}m.classList.remove('hide');
+ m.innerHTML=`<div class="noprint" style="max-width:760px;margin:0 auto 12px;display:flex;gap:10px;justify-content:space-between;align-items:center"><span style="color:#fff">Preview. Notes are editable. To print or save as PDF, close this and use <b>Export → PDF</b> on the artifact page.</span><button class="btn" id="invx">Close</button></div>
+ <div class="paper"><div class="noprint" style="background:#FFF4E0;color:#8A4B00;padding:8px 12px;border-radius:6px;margin-bottom:20px;font-size:12px">DRAFT – requires review and approval before official use. Not a validated legal document.</div>
+ <div style="display:flex;justify-content:space-between"><div><div class="logo" style="color:#172033"><i></i>DATSEE</div><div style="font-size:12px;margin-top:8px">DATSEE – Data Analytics Agency<br>See beyond data.<br>Surakarta, Indonesia<br>finance@datsee.id</div></div><div style="text-align:right"><h1 style="color:#146BFF">INVOICE</h1><b>${esc(t.invNo)}</b><br>Issued: ${esc(t.date)}<br>Due: ${d}<br>Status: <b>${esc(t.status.toUpperCase())}</b></div></div>
+ <p style="margin:28px 0 4px;font-size:12px">BILLED TO</p><b>${esc(t.client)}</b>
+ <table style="margin-top:20px"><tr><th>Service / project</th><th>Qty</th><th>Unit price</th><th style="text-align:right">Amount</th></tr><tr><td>${esc(t.project)}<br><span style="font-size:12px;color:#5B6680">${esc(t.desc)}</span></td><td>1</td><td>${rp(t.amount)}</td><td style="text-align:right">${rp(t.amount)}</td></tr><tr><td colspan="3" style="text-align:right"><b>Total</b></td><td style="text-align:right"><b>${rp(t.amount)}</b></td></tr></table>
+ <p style="margin-top:28px;font-size:12px"><b>Notes</b></p><div contenteditable="true" style="font-size:12px;border:1px dashed #D8E3F1;padding:8px;border-radius:6px">Payment is due within 14 days of the issue date. Please reference ${esc(t.invNo)} on your transfer.</div></div>`;
+ $('#invx').onclick=()=>{m.classList.add('hide');renderFin()}}
+/* ---------- work plan & meetings (db) ---------- */
+const ST=['To Do','In Progress','Review','Done','On Hold','Cancelled'];let W=null,TK=[],MT=[],editM=null;
+const isOpen=t=>!['Done','Cancelled'].includes(t.status),pd=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+$('#ts').value=$('#md').value=today();$('#ws').innerHTML+=ST.map(s=>`<option>${s}</option>`).join('');
+try{
+ claude.use('db').then(d=>{if(!d)return;W=d;
+  d.collection('tasks').onSnapshot(s=>{TK=s.docs.map(x=>({id:x.id,...x.data()}));renderWork()},e=>nm('#wmsg',e));
+  d.collection('meetings').onSnapshot(s=>{MT=s.docs.map(x=>({id:x.id,...x.data()}));renderMeet()},e=>nm('#mmsg',e))}).catch(()=>{});
+}catch(e){}
+function nm(s,e){const m=$(s);m.className='notice bad';m.textContent='Could not read data: '+(e.message||e.code)}
+function wfil(){const p=$('#wp').value,s=$('#ws').value,d=$('#wd').value,t0=today();return TK.filter(t=>(!p||t.pic==p)&&(!s||t.status==s)&&(!d||(d=='overdue'?t.deadline<t0&&isOpen(t):t.deadline>=t0&&t.deadline<=pd(3)&&isOpen(t)))).sort((a,b)=>a.deadline.localeCompare(b.deadline))}
+function renderWork(){const sel=$('#wp').value,pics=[...new Set(TK.map(t=>t.pic))].sort();
+ $('#wp').innerHTML='<option value="">All PICs</option>'+pics.map(p=>`<option${p==sel?' selected':''}>${esc(p)}</option>`).join('');
+ const L=wfil(),t0=today(),done=TK.filter(t=>t.status=='Done').length,od=TK.filter(t=>t.deadline<t0&&isOpen(t)).length,soon=TK.filter(t=>t.deadline>=t0&&t.deadline<=pd(3)&&isOpen(t));
+ $('#wk').innerHTML=[['Total tasks',TK.length],['Completion',TK.length?Math.round(done/TK.length*100)+'%':'0%'],['In progress',TK.filter(t=>t.status=='In Progress').length],['Overdue',od]].map(k=>`<div class="card kpi"><div class="mute">${k[0]}</div><div class="n">${k[1]}</div></div>`).join('');
+ const b=$('#wdue');b.classList.toggle('hide',!(od||soon.length));b.innerHTML=`<b>Deadline alert:</b> ${od} overdue, ${soon.length} due within 3 days${soon.length?' ('+soon.slice(0,3).map(t=>esc(t.name)).join(', ')+')':''}.`;
+ const wv=$('#wv').value;$('#kb').classList.toggle('hide',wv!='kb');$('#wls').classList.toggle('hide',wv!='ls');
+ const sopt=t=>ST.map(s=>`<option${s==t.status?' selected':''}>${s}</option>`).join('');
+ $('#kb').innerHTML=ST.map(s=>{const c=L.filter(t=>t.status==s);return `<div class="col"><h3>${s}<span class="mute">${c.length}</span></h3>`+c.map(t=>`<div class="tc"><b>${esc(t.name)}</b><div class="mute">${esc(t.pic)} · due ${esc(t.deadline)}</div><div><span class="tag ${t.pri=='High'?'w':'p'}">${esc(t.pri)}</span> ${esc(t.cat)}</div><select data-a="st" data-id="${esc(t.id)}">${sopt(t)}</select><input type="range" min="0" max="100" step="5" value="${+t.progress||0}" data-a="pg" data-id="${esc(t.id)}"><div class="mute">${+t.progress||0}% complete</div></div>`).join('')+'</div>'}).join('');
+ $('#wlt').innerHTML='<tr><th>Task</th><th>Category</th><th>PIC</th><th>Team</th><th>Start</th><th>Deadline</th><th>Priority</th><th>Status</th><th>Progress</th><th>Last change</th><th></th></tr>'+(L.map(t=>{const h=(t.hist||[]).slice(-1)[0];return `<tr><td>${esc(t.name)}<div class="mute">${esc(t.desc||'')}${/^https:\/\//.test(t.link||'')?` <a href="${esc(t.link)}" target="_blank" rel="noopener">Attachment</a>`:''}</div></td><td>${esc(t.cat)}</td><td>${esc(t.pic)}</td><td>${esc(t.members||'')}</td><td>${esc(t.start)}</td><td>${esc(t.deadline)}</td><td>${esc(t.pri)}</td><td><select data-a="st" data-id="${esc(t.id)}">${sopt(t)}</select></td><td>${+t.progress||0}%</td><td>${h?esc(h.s)+' · '+esc(h.at.slice(0,10)):''}</td><td><button class="btn warn" data-a="del" data-id="${esc(t.id)}">Delete</button></td></tr>`}).join('')||'<tr><td colspan=11 class="mute">No tasks yet.</td></tr>')}
+['#wp','#ws','#wd','#wv'].forEach(s=>$(s).addEventListener('change',renderWork));
+$('#v-work').addEventListener('change',async e=>{const a=e.target.dataset.a;if(!a||!W)return;const t=TK.find(x=>x.id==e.target.dataset.id);if(!t)return;
+ try{if(a=='st')await W.doc('tasks/'+t.id).update({status:e.target.value,hist:[...(t.hist||[]),{s:e.target.value,at:new Date().toISOString()}]});else if(a=='pg')await W.doc('tasks/'+t.id).update({progress:+e.target.value})}catch(x){nm('#wmsg',x)}});
+$('#wlt').addEventListener('click',async e=>{const b=e.target.closest('[data-a=del]');if(!b||!W)return;if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirm?';setTimeout(()=>{b.dataset.c='';b.textContent='Delete'},3000);return}try{await W.doc('tasks/'+b.dataset.id).delete()}catch(x){nm('#wmsg',x)}});
+$('#tadd').onclick=async()=>{const v=s=>$(s).value.trim(),e=$('#terr'),t={name:v('#tn'),cat:v('#tc')||'General',pic:v('#tp'),members:v('#tm'),start:v('#ts'),deadline:v('#td'),pri:v('#tr'),desc:v('#te'),link:v('#tl')};
+ const bad=!t.name||!t.pic?'Task name and PIC are required.':!t.start||!t.deadline?'Start date and deadline are required.':t.deadline<t.start?'Deadline cannot be before the start date.':t.link&&!/^https:\/\//.test(t.link)?'Attachment link must start with https://':!W?'Database unavailable.':'';
+ e.classList.toggle('hide',!bad);e.textContent=bad;if(bad)return;
+ try{await W.collection('tasks').add({...t,status:'To Do',progress:0,hist:[{s:'To Do',at:new Date().toISOString()}]});['#tn','#tm','#te','#tl'].forEach(s=>$(s).value='')}catch(x){e.classList.remove('hide');e.textContent='Save failed: '+(x.message||x.code)}};
+/* meetings */
+function mfil(){const q=$('#mq').value.toLowerCase(),a=$('#mfr').value,b=$('#mto').value,p=$('#mpf').value.toLowerCase();return MT.filter(m=>(!q||[m.title,m.agenda,m.discussion,m.decisions].join(' ').toLowerCase().includes(q))&&(!a||m.date>=a)&&(!b||m.date<=b)&&(!p||String(m.participants).toLowerCase().includes(p))).sort((x,y)=>y.date.localeCompare(x.date))}
+function renderMeet(){$('#mlt').innerHTML='<tr><th>Date</th><th>Title</th><th>Participants</th><th>Open actions</th><th></th></tr>'+(mfil().map(m=>`<tr><td>${esc(m.date)} ${esc(m.time||'')}</td><td>${esc(m.title)}</td><td>${esc(m.participants)}</td><td>${(m.actions||[]).filter(a=>!a.done).length}</td><td style="white-space:nowrap"><button class="btn ghost" data-a="view" data-id="${esc(m.id)}">View</button> <button class="btn ghost" data-a="edit" data-id="${esc(m.id)}">Edit</button> <button class="btn warn" data-a="del" data-id="${esc(m.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan=5 class="mute">No meetings found.</td></tr>')}
+['#mq','#mfr','#mto','#mpf'].forEach(s=>$(s).addEventListener('input',renderMeet));
+function mreset(){editM=null;['#mt','#mi','#mp','#ma','#mc','#mdc','#mx'].forEach(s=>$(s).value='');$('#mh').textContent='New Meeting Minutes';$('#mcancel').classList.add('hide')}
+$('#mcancel').onclick=mreset;
+$('#msave').onclick=async()=>{const v=s=>$(s).value.trim(),e=$('#merr'),old=(MT.find(x=>x.id==editM)||{}).actions||[];
+ const acts=v('#mx').split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]).map(a=>({task:a[0],pic:a[1]||'',deadline:a[2]||'',done:!!old.find(o=>o.task==a[0]&&o.done)}));
+ const m={title:v('#mt'),date:v('#md'),time:v('#mi'),participants:v('#mp'),agenda:v('#ma'),discussion:v('#mc'),decisions:v('#mdc'),actions:acts};
+ const bad=!m.title||!m.participants?'Title and participants are required.':!/^\d{4}-\d{2}-\d{2}$/.test(m.date)?'Enter a valid date.':acts.some(a=>a.deadline&&!/^\d{4}-\d{2}-\d{2}$/.test(a.deadline))?'Action item deadlines must be YYYY-MM-DD.':!W?'Database unavailable.':'';
+ e.classList.toggle('hide',!bad);e.textContent=bad;if(bad)return;
+ try{if(editM)await W.doc('meetings/'+editM).update(m);else await W.collection('meetings').add({...m,createdAt:new Date().toISOString()});mreset()}catch(x){e.classList.remove('hide');e.textContent='Save failed: '+(x.message||x.code)}};
+function mview(m){let o=$('#inv');if(!o){o=document.createElement('div');o.id='inv';document.body.appendChild(o)}o.classList.remove('hide');const pre=s=>`<div style="white-space:pre-wrap">${esc(s)||'–'}</div>`;
+ o.innerHTML=`<div class="noprint" style="max-width:760px;margin:0 auto 12px;display:flex;justify-content:space-between;gap:10px;align-items:center"><span style="color:#fff">To print or save as PDF, close this and use <b>Export → PDF</b> on the artifact page.</span><button class="btn" id="invx">Close</button></div><div class="paper"><div class="logo" style="color:#172033"><i></i>DATSEE</div><h1 style="margin-top:16px">${esc(m.title)}</h1><div style="font-size:12px;margin-bottom:16px">${esc(m.date)} ${esc(m.time||'')} · Participants: ${esc(m.participants)}</div><h3>Agenda</h3>${pre(m.agenda)}<h3 style="margin-top:14px">Discussion</h3>${pre(m.discussion)}<h3 style="margin-top:14px">Decisions</h3>${pre(m.decisions)}<h3 style="margin-top:14px">Action items</h3><table><tr><th>Done</th><th>Task</th><th>PIC</th><th>Deadline</th></tr>${(m.actions||[]).map((a,i)=>`<tr><td><input type="checkbox" data-i="${i}" ${a.done?'checked':''}></td><td>${esc(a.task)}</td><td>${esc(a.pic)}</td><td>${esc(a.deadline)}</td></tr>`).join('')||'<tr><td colspan=4>None</td></tr>'}</table></div>`;
+ $('#invx').onclick=()=>o.classList.add('hide');
+ o.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=async()=>{const a=m.actions.map((x,i)=>i==+c.dataset.i?{...x,done:c.checked}:x);try{await W.doc('meetings/'+m.id).update({actions:a});m.actions=a}catch(x){c.checked=!c.checked}})}
+$('#mlt').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const m=MT.find(x=>x.id==b.dataset.id);if(!m)return;
+ if(b.dataset.a=='view')mview(m);
+ else if(b.dataset.a=='edit'){editM=m.id;[['#mt','title'],['#md','date'],['#mi','time'],['#mp','participants'],['#ma','agenda'],['#mc','discussion'],['#mdc','decisions']].forEach(f=>$(f[0]).value=m[f[1]]||'');$('#mx').value=(m.actions||[]).map(a=>[a.task,a.pic,a.deadline].join(' | ')).join('\n');$('#mh').textContent='Edit Meeting Minutes';$('#mcancel').classList.remove('hide');scrollTo(0,0)}
+ else if(b.dataset.a=='del'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirm?';setTimeout(()=>{b.dataset.c='';b.textContent='Delete'},3000);return}try{await W.doc('meetings/'+m.id).delete()}catch(x){nm('#mmsg',x)}}});
+/* ---------- session simulation ---------- */
+var filmAccess=new URLSearchParams(location.search).get('production')==='datsee-film-production'||sessionStorage.getItem('datsee-film-access')==='on';
+if(new URLSearchParams(location.search).get('production')==='datsee-film-production')sessionStorage.setItem('datsee-film-access','on');
+if(filmAccess)$('#sceneControls').classList.remove('hide');
+
+function readSession(){try{return JSON.parse(sessionStorage.getItem('datsee-dummy-session')||'{}')}catch(e){return {}}}
+function writeSession(s){sessionStorage.setItem('datsee-dummy-session',JSON.stringify(s))}
+function clearSession(){sessionStorage.removeItem('datsee-dummy-session')}
+function protectedRoute(){const s=readSession();return s.s==='active'||s.s==='stale'}
+function toLogin(kind){
+ const s=readSession();
+ if(kind==='invalid'||kind==='expired')clearSession();
+ else if(kind==='stale')writeSession({...s,s:'stale',idleUntil:0});
+ else writeSession({...s,s:kind});
+ location.hash='login';
+ $('#app').classList.add('hide');
+ $('#login').classList.remove('hide');
+ if(kind==='stale'){$('#lmsg').innerHTML='';return}
+ const messages={
+  invalid:['ok','You have been logged out. Please sign in to continue.'],
+  expired:['bad','Session expired. Please sign in again to continue.'],
+  denied:['bad','No valid session. Please sign in to continue.']
+ };
+ const m=messages[kind]||messages.denied;
+ $('#lmsg').innerHTML=`<div class="notice ${m[0]}">${m[1]}</div>`;
+}
+function toApp(preserveStale=false){
+ const s=readSession();
+ const next=s.mode==='stale'?{s:'active',mode:'stale',idleUntil:0}:s.mode==='expiry'?{s:'active',mode:'expiry',idleUntil:Date.now()+8000}:{s:'active',mode:'proper',idleUntil:0};
+ writeSession(next);
+ location.hash='dashboard';
+ $('#login').classList.add('hide');
+ $('#app').classList.remove('hide');
+ $('#lmsg').innerHTML='';
+ paint();
+}
+function paint(){
+ const s=readSession();
+ $('#pill').classList.toggle('stale',s.s==='stale');
+ $('#pill').title=s.s==='stale'?'Session active':'Session active';
+ $('#ban').classList.add('hide');
+ $('#p-st').textContent=s.s==='stale'?'Active':'Active';
+}
+function logout(){
+ const s=readSession();
+ if(s.mode==='stale'||s.s==='stale'){toLogin('stale');return}
+ toLogin('invalid');
+}
+$('#signin').onclick=()=>toApp();
+$('#lo1').onclick=$('#lo2').onclick=logout;
+
+$('#scene1').onclick=()=>{
+ writeSession({s:'ready',mode:'stale',idleUntil:0});
+ location.hash='login';
+ $('#app').classList.add('hide');
+ $('#login').classList.remove('hide');
+ $('#lmsg').innerHTML='';
+};
+$('#scene2').onclick=()=>{
+ writeSession({s:'ready',mode:'proper',idleUntil:0});
+ location.hash='login';
+ $('#app').classList.add('hide');
+ $('#login').classList.remove('hide');
+ $('#lmsg').innerHTML='';
+};
+$('#scene3').onclick=()=>{
+ writeSession({s:'ready',mode:'expiry',idleUntil:0});
+ location.hash='login';
+ $('#app').classList.add('hide');
+ $('#login').classList.remove('hide');
+ $('#lmsg').innerHTML='';
+};
+
+$('#resetSession').onclick=()=>{
+ clearSession();
+ location.hash='login';
+ $('#app').classList.add('hide');
+ $('#login').classList.remove('hide');
+ $('#lmsg').innerHTML='';
+};
+$('#openGuide').onclick=()=>{$('#operatorGuide').classList.remove('hide')};
+$('#closeGuide').onclick=()=>{$('#operatorGuide').classList.add('hide')};
+$('#operatorGuide').addEventListener('click',e=>{if(e.target==$('#operatorGuide'))$('#operatorGuide').classList.add('hide')});
+
+function resetIdleIfActive(){
+ const s=readSession();
+ if(s.s==='active'&&s.idleUntil)writeSession({...s,idleUntil:Date.now()+8000});
+}
+['pointermove','pointerdown','keydown','touchstart','scroll'].forEach(name=>window.addEventListener(name,resetIdleIfActive,{passive:true}));
+
+function updateLiveDateTime(){
+ const date=new Date();
+ const parts=new Intl.DateTimeFormat('en-US',{
+  timeZone:'Asia/Jakarta',
+  weekday:'long',
+  year:'numeric',
+  month:'long',
+  day:'numeric',
+  hour:'2-digit',
+  minute:'2-digit',
+  second:'2-digit',
+  hourCycle:'h23'
+ }).formatToParts(date);
+ const value={};
+ parts.forEach(part=>{if(part.type!=='literal')value[part.type]=part.value});
+ const dayIndex=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(value.weekday);
+ const day=WIB_DAYS[dayIndex>=0?dayIndex:0];
+ const monthIndex=['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf(value.month);
+ const month=WIB_MONTHS[monthIndex>=0?monthIndex:0];
+ $('#pt').textContent=`${day}, ${value.day} ${month} ${value.year} · ${value.hour}:${value.minute}:${value.second} WIB`;
+}
+
+function routeFromHash(){
+ const s=readSession();
+ const h=location.hash.slice(1);
+ if(h==='login'||h===''){
+  $('#app').classList.add('hide');$('#login').classList.remove('hide');
+  if(s.s==='denied')$('#lmsg').innerHTML='<div class="notice bad">No valid session. Please sign in to continue.</div>';
+  return;
+ }
+ if(h==='dashboard'||h==='projects'){
+  if(protectedRoute()){
+   $('#login').classList.add('hide');$('#app').classList.remove('hide');paint();
+   go(h==='projects'?'projects':'overview');
+  }else toLogin('denied');
+ }
+}
+window.addEventListener('hashchange',routeFromHash);
+
+setInterval(()=>{
+ const s=readSession();
+ if(s.s==='active'&&s.idleUntil&&Date.now()>=s.idleUntil){
+  toLogin('expired');
+ }else if(!$('#app').classList.contains('hide')){
+  paint();
+ }
+},500);
+
+updateLiveDateTime();
+setInterval(updateLiveDateTime,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateLiveDateTime()});
+
+routeFromHash();
+</script>
+</body>
+</html>
